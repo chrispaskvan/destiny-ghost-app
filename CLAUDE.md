@@ -43,7 +43,7 @@ npm run lint:fix     # Auto-fix lint issues
 
 ### Authentication Flow (Bungie OAuth)
 
-1. `useAuth` hook fetches the Bungie sign-in URL via `authService`
+1. When the user clicks GUARDIAN, `useAuth` fetches the Bungie sign-in URL via `authService` (never on page load: the API limits how many sign-ins a network can start)
 2. User is redirected to Bungie OAuth
 3. Bungie redirects to `/auth/callback` with `?code=xxx&state=yyy`
 4. Server-side `callback.astro` makes a call to the API backend (`/users/signin/bungie`)
