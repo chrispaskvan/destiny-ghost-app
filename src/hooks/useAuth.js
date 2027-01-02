@@ -6,7 +6,6 @@ export function useAuth() {
   const [error, setError] = useState(null);
   const [authSuccess, setAuthSuccess] = useState(false);
   const [user, setUser] = useState(null);
-  const [bungieSignInUrl, setBungieSignInUrl] = useState(null);
 
   useEffect(() => {
     const init = async () => {
@@ -18,9 +17,7 @@ export function useAuth() {
         window.history.replaceState(null, '', window.location.pathname);
       }
       try {
-        const currentUser = await authService.getUser();
-        setUser(currentUser);
-        if (!currentUser) setBungieSignInUrl(await authService.getBungieSignInUrl());
+        setUser(await authService.getUser());
       } catch (err) {
         console.error('Auth init error:', err);
       } finally {
@@ -35,6 +32,30 @@ export function useAuth() {
     const timer = setTimeout(() => setAuthSuccess(false), 3000);
     return () => clearTimeout(timer);
   }, [authSuccess]);
+
+  // Back from Bungie can restore this page as it was left, mid sign-in.
+  useEffect(() => {
+    const onPageShow = ({ persisted }) => {
+      if (persisted) setIsLoading(false);
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
+
+  // Asked for on click, not on load: each request starts a session and counts
+  // against the API's sign-in limit. Loading stays on through the redirect,
+  // because a second request would replace the state Bungie sends back.
+  const signIn = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      window.location.assign(await authService.getBungieSignInUrl());
+    } catch (err) {
+      console.error('Sign in error:', err);
+      setError('Unable to start sign-in. Please try again in a few minutes.');
+      setIsLoading(false);
+    }
+  }, []);
 
   const signOut = useCallback(async () => {
     setIsLoading(true);
@@ -54,7 +75,7 @@ export function useAuth() {
     isAuthenticated: !!user,
     isRegistered: !!user?.dateRegistered,
     user,
-    bungieSignInUrl,
+    signIn,
     signOut,
     clearError: useCallback(() => setError(null), []),
     clearAuthSuccess: useCallback(() => setAuthSuccess(false), []),

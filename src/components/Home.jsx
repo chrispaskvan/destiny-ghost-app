@@ -5,7 +5,7 @@ import GhostLogo from './GhostLogo';
 import { COMPANY } from '../config/site';
 
 const Home = () => {
-  const { isLoading, isAuthenticated, isRegistered, user, bungieSignInUrl, signOut, error, clearError, authSuccess, clearAuthSuccess } = useAuth();
+  const { isLoading, isAuthenticated, isRegistered, user, signIn, signOut, error, clearError, authSuccess, clearAuthSuccess } = useAuth();
   const [worldVersion, setWorldVersion] = useState(null);
 
   useEffect(() => {
@@ -72,21 +72,13 @@ const Home = () => {
               {isLoading ? '···' : 'SIGN OUT'}
             </span>
           </button>
-        ) : bungieSignInUrl ? (
-          <a
-            href={bungieSignInUrl}
-            className="group relative flex h-20 min-w-[200px] items-center justify-center rounded-none border border-white/20 bg-transparent px-10 transition-all duration-300 hover:border-white/40"
-          >
-            <span className="relative z-10 text-sm font-bold tracking-[0.25em] text-white/70 transition-all duration-300 group-hover:text-white">
-              GUARDIAN
-            </span>
-          </a>
         ) : (
           <button
-            disabled
-            className="relative flex h-20 min-w-[200px] items-center justify-center rounded-none border border-white/20 bg-transparent px-10 opacity-30"
+            onClick={signIn}
+            disabled={isLoading}
+            className="group relative flex h-20 min-w-[200px] items-center justify-center rounded-none border border-white/20 bg-transparent px-10 transition-all duration-300 hover:border-white/40 disabled:opacity-30"
           >
-            <span className="text-sm font-bold tracking-[0.25em] text-white/70">
+            <span className="relative z-10 text-sm font-bold tracking-[0.25em] text-white/70 transition-all duration-300 group-hover:text-white">
               {isLoading ? '···' : 'GUARDIAN'}
             </span>
           </button>
